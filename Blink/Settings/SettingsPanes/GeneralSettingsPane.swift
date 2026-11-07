@@ -38,16 +38,13 @@ struct GeneralSettingsPane: View {
     }
 
     var body: some View {
-        BlinkForm {
-            BlinkSection {
-                launchAtLogin
+        Form {
+            Section {
+                status
+                LaunchAtLogin.Toggle()
             }
 
-            BlinkSection {
-                enableBindings
-            }
-
-            BlinkSection("Behavior") {
+            Section("Behavior") {
                 wrapSpaceSwitching
                 instantGestureSpeed
             }
@@ -55,28 +52,50 @@ struct GeneralSettingsPane: View {
     }
 
     @ViewBuilder
-    private var launchAtLogin: some View {
-        LaunchAtLogin.Toggle()
-    }
-
-    @ViewBuilder
-    private var enableBindings: some View {
-        @Bindable var manager = manager
-        Toggle("Enable bindings", isOn: $manager.bindingsEnabled)
-            .annotation("Fully disable all gestures and hotkeys")
+    private var status: some View {
+        LabeledContent {
+            if manager.bindingsEnabled {
+                Button("Pause Blink") {
+                    manager.bindingsEnabled = false
+                }
+                .tint(.red)
+            } else {
+                Button("Resume Blink") {
+                    manager.bindingsEnabled = true
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                AppIconImage()
+                    .frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Constants.appName)
+                        .font(.headline)
+                    Text(
+                        manager.bindingsEnabled
+                            ? "Active — gestures and hotkeys are on"
+                            : "Paused — all gestures and hotkeys are disabled"
+                    )
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .controlSize(.large)
     }
 
     @ViewBuilder
     private var wrapSpaceSwitching: some View {
         @Bindable var manager = manager
-        Toggle("Wrap-around spaces", isOn: $manager.wrapSpaceSwitching)
-            .annotation(
-                "Going left from Space 1 jumps to the last space, and vice versa")
+        Toggle(isOn: $manager.wrapSpaceSwitching) {
+            Text("Wrap-around spaces")
+            Text("Going left from Space 1 jumps to the last space, and vice versa")
+        }
     }
 
     @ViewBuilder
     private var instantGestureSpeed: some View {
-        BlinkLabeledContent {
+        LabeledContent {
             HStack {
                 let presetVelocity = manager.instantGestureSpeed.preset.presetVelocity
 
@@ -87,10 +106,10 @@ struct GeneralSettingsPane: View {
 
                 TextField(
                     "Velocity",
-                    value: presetVelocity != nil
-                        ? .constant(presetVelocity!) : instantGestureCustomValueBinding,
+                    value: presetVelocity.map { .constant($0) } ?? instantGestureCustomValueBinding,
                     format: .number.precision(.fractionLength(0...0))
                 )
+                .labelsHidden()
                 .disabled(presetVelocity != nil)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 90)
@@ -102,14 +121,13 @@ struct GeneralSettingsPane: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .buttonStyle(.bordered)
                 .labelsHidden()
                 .fixedSize()
             }
         } label: {
             Text("Instant switch speed")
+            Text("Animation velocity for instant switching and multi-space jumps")
         }
-        .annotation("Animation velocity for instant switching and multi-space jumps")
     }
 }
 

@@ -7,58 +7,23 @@
 
 import SwiftUI
 
-/// A type that represents an identifier used for navigation in a user interface.
-protocol NavigationIdentifier: CaseIterable, Hashable, Identifiable, RawRepresentable {
-    /// A localized description of the identifier that can be presented to the user.
-    var localized: LocalizedStringKey { get }
-}
-
-extension NavigationIdentifier where ID == Int {
-    var id: Int { hashValue }
-}
-
-extension NavigationIdentifier where RawValue == String {
-    var localized: LocalizedStringKey { LocalizedStringKey(rawValue) }
-}
-
-enum SettingsNavigationIdentifier: String, NavigationIdentifier {
-    case general = "General"
-    case gestures = "Gestures"
-    case hotkeys = "Hotkeys"
-    case menuBar = "Menu Bar"
-    case about = "About"
-}
-
 struct SettingsView: View {
-    @Environment(\.sidebarRowSize) var sidebarRowSize
+    @Environment(AppState.self) private var appState
 
-    @State private var navigationIdentifier: SettingsNavigationIdentifier = .general
+    @State private var history = SettingsNavigationHistory()
+    @State private var searchText = ""
 
-    private var sidebarWidth: CGFloat {
-        switch sidebarRowSize {
-        case .small: 190
-        case .medium: 210
-        case .large: 230
-        @unknown default: 210
-        }
+    private var bindingsEnabled: Bool {
+        appState.settingsManager.generalSettingsManager.bindingsEnabled
     }
 
-    private var sidebarItemHeight: CGFloat {
-        switch sidebarRowSize {
-        case .small: 26
-        case .medium: 32
-        case .large: 34
-        @unknown default: 32
-        }
-    }
-
-    private var sidebarItemFontSize: CGFloat {
-        switch sidebarRowSize {
-        case .small: 13
-        case .medium: 15
-        case .large: 16
-        @unknown default: 15
-        }
+    private var selection: Binding<SettingsPane?> {
+        Binding(
+            get: { history.current },
+            set: { pane in
+                if let pane { history.navigate(to: pane) }
+            }
+        )
     }
 
     var body: some View {
@@ -66,66 +31,119 @@ struct SettingsView: View {
             sidebar
         } detail: {
             detailView
+                .formStyle(.grouped)
+                .navigationTitle(history.current.title)
+                .toolbar { navigationButtons }
         }
-        .navigationTitle(navigationIdentifier.localized)
+        .searchable(text: $searchText, placement: .sidebar, prompt: "Search Settings")
     }
 
-    @ViewBuilder
     private var sidebar: some View {
-        List(selection: $navigationIdentifier) {
-            Section {
-                ForEach(SettingsNavigationIdentifier.allCases, id: \.self) { identifier in
-                    sidebarItem(for: identifier)
+        List(selection: selection) {
+            if SettingsPane.general.matches(searchText) {
+                Section {
+                    generalRow
                 }
-            } header: {
-                Text(Constants.appName)
-                    .font(.system(size: 36, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .padding(.vertical, 5)
             }
-            .collapsible(false)
+
+            ForEach(Array(SettingsPane.sidebarGroups.enumerated()), id: \.offset) { _, group in
+                let panes = group.filter { $0.matches(searchText) }
+                if !panes.isEmpty {
+                    Section {
+                        ForEach(panes) { pane in
+                            sidebarRow(for: pane)
+                        }
+                    }
+                }
+            }
         }
-        .scrollDisabled(true)
         .removeSidebarToggle()
-        .navigationSplitViewColumnWidth(sidebarWidth)
+        .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
+    }
+
+    private var generalRow: some View {
+        HStack(spacing: 10) {
+            AppIconImage()
+                .frame(width: 32, height: 32)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(SettingsPane.general.title)
+                    .font(.headline)
+                Text(bindingsEnabled ? "Active" : "Paused")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .tag(SettingsPane.general)
+    }
+
+    private func sidebarRow(for pane: SettingsPane) -> some View {
+        Label {
+            Text(pane.title)
+        } icon: {
+            SettingsIconTile(symbol: pane.symbol, tint: pane.tint)
+        }
+        .tag(pane)
+    }
+
+    @ToolbarContentBuilder
+    private var navigationButtons: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button("Back", systemImage: "chevron.left") {
+                history.goBack()
+            }
+            .disabled(!history.canGoBack)
+            .keyboardShortcut("[", modifiers: .command)
+
+            Button("Forward", systemImage: "chevron.right") {
+                history.goForward()
+            }
+            .disabled(!history.canGoForward)
+            .keyboardShortcut("]", modifiers: .command)
+        }
     }
 
     @ViewBuilder
     private var detailView: some View {
-        switch navigationIdentifier {
+        switch history.current {
         case .general:
             GeneralSettingsPane()
         case .gestures:
             GestureSettingsPane()
-        case .menuBar:
-            MenuBarSettingsPane()
         case .hotkeys:
             HotkeysSettingsPane()
+        case .menuBar:
+            MenuBarSettingsPane()
         case .about:
             AboutSettingsPane()
         }
     }
+}
 
-    @ViewBuilder
-    private func sidebarItem(for identifier: SettingsNavigationIdentifier) -> some View {
-        Label {
-            Text(identifier.localized)
-                .font(.system(size: sidebarItemFontSize))
-                .padding(.leading, 2)
-        } icon: {
-            icon(for: identifier).view
-        }
-        .frame(height: sidebarItemHeight)
+enum SettingsLayout {
+    static let sliderWidth: CGFloat = 220
+}
+
+/// A white symbol on a tinted rounded square, in the style of System Settings.
+struct SettingsIconTile: View {
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 22, height: 22)
+            .background(tint.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
+}
 
-    private func icon(for identifier: SettingsNavigationIdentifier) -> IconResource {
-        switch identifier {
-        case .general: .systemSymbol("gearshape")
-        case .gestures: .systemSymbol("hand.draw.fill")
-        case .menuBar: .systemSymbol("swatchpalette")
-        case .hotkeys: .systemSymbol("keyboard")
-        case .about: .systemSymbol(Constants.sfSymbol)
-        }
+/// The app's icon, scaled to fit its frame.
+struct AppIconImage: View {
+    var body: some View {
+        Image(nsImage: NSApp.applicationIconImage)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
     }
 }
 

@@ -15,18 +15,18 @@ struct GestureSettingsPane: View {
     }
 
     var body: some View {
-        BlinkForm {
-            BlinkSection {
+        Form {
+            Section("Swipes") {
                 gestures(for: 3)
                 gestures(for: 4)
             }
 
-            BlinkSection("Behavior") {
+            Section("Behavior") {
                 disableSystemSwipeGestures
                 flipSwipeDirection
             }
 
-            BlinkSection("Multiswipe") {
+            Section("Multiswipe") {
                 allowSameDirectionRepeat
                 if manager.allowSameDirectionRepeat {
                     sameDirectionRepeatSensitivity
@@ -57,22 +57,28 @@ struct GestureSettingsPane: View {
     }
 
     private func gestures(for fingerCount: Int) -> some View {
-        Toggle("\(fingerCount)-finger Swipes", isOn: swipeBinding(for: fingerCount))
-            .annotation("Switch spaces with \(fingerCount) fingers")
+        Toggle(isOn: swipeBinding(for: fingerCount)) {
+            Text("\(fingerCount)-finger swipes")
+            Text("Switch spaces with \(fingerCount) fingers")
+        }
     }
 
     @ViewBuilder
     private var disableSystemSwipeGestures: some View {
         @Bindable var manager = manager
-        Toggle("Disable system swipe gestures", isOn: $manager.disableSystemSwipeGestures)
-            .annotation("Consume macOS left/right swipe-between-spaces gestures so they do nothing")
+        Toggle(isOn: $manager.disableSystemSwipeGestures) {
+            Text("Disable system swipe gestures")
+            Text("Consume macOS left/right swipe-between-spaces gestures so they do nothing")
+        }
     }
 
     @ViewBuilder
     private var flipSwipeDirection: some View {
         @Bindable var manager = manager
-        Toggle("Flip swipe direction", isOn: $manager.flipSwipeDirection)
-            .annotation("Swap left/right swipe direction")
+        Toggle(isOn: $manager.flipSwipeDirection) {
+            Text("Flip swipe direction")
+            Text("Swap left/right swipe direction")
+        }
     }
 
     @ViewBuilder
@@ -83,33 +89,30 @@ struct GestureSettingsPane: View {
                 Text("Allow repeated swipe direction")
                 BetaBadge()
             }
+            Text("Swipe the same direction multiple times within a single gesture")
         }
-        .annotation("Swipe the same direction multiple times within a single gesture")
     }
 
     @ViewBuilder
     private var sameDirectionRepeatSensitivity: some View {
         @Bindable var manager = manager
-        BlinkLabeledContent {
-            BlinkSlider(
-                LocalizedStringKey(manager.sameDirectionRepeatSensitivity.formatted()),
-                value: $manager.sameDirectionRepeatSensitivity,
-                in: 0...0.18,
-                step: 0.01
-            )
-            .frame(height: 20)
-        } label: {
-            BlinkLabeledContent {
+        LabeledContent {
+            HStack {
                 ResetButton(
                     binding: $manager.sameDirectionRepeatSensitivity,
                     default: GestureSettingsManager.defaultSameDirectionRepeatSensitivity
                 )
-            } label: {
-                Text("Sensitivity")
+                BlinkSlider(
+                    LocalizedStringKey(manager.sameDirectionRepeatSensitivity.formatted()),
+                    value: $manager.sameDirectionRepeatSensitivity,
+                    in: 0...0.18,
+                    step: 0.01
+                )
+                .frame(width: SettingsLayout.sliderWidth, height: 20)
             }
+        } label: {
+            Text("Sensitivity")
+            Text("How much additional travel is required before the same direction fires again")
         }
-        .annotation(
-            "How much additional travel is required before the same direction fires again",
-            spacing: 3)
     }
 }
