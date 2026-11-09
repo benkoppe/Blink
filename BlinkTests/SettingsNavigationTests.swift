@@ -40,11 +40,4 @@ struct SettingsNavigationTests {
         #expect(!history.canGoBack)
     }
 
-    @Test("Search matches titles and keywords case-insensitively")
-    func search() {
-        #expect(SettingsPane.menuBar.matches("menu"))
-        #expect(SettingsPane.gestures.matches("TRACKPAD"))
-        #expect(!SettingsPane.about.matches("trackpad"))
-        #expect(SettingsPane.about.matches("  "))
-    }
 }

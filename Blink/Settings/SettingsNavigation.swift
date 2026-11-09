@@ -38,28 +38,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .about: .purple
         }
     }
-
-    /// Terms that surface this pane when searching settings.
-    private var keywords: [String] {
-        switch self {
-        case .general:
-            ["launch", "login", "enable", "disable", "pause", "bindings", "wrap", "speed", "instant", "velocity"]
-        case .gestures:
-            ["swipe", "trackpad", "fingers", "flip", "direction", "system", "multiswipe", "repeat", "sensitivity"]
-        case .hotkeys:
-            ["shortcuts", "keyboard", "keys", "jump", "space", "last space", "reset"]
-        case .menuBar:
-            ["icon", "style", "appearance", "size", "corner radius", "spacing", "preview"]
-        case .about:
-            ["version", "updates", "copyright", "quit"]
-        }
-    }
-
-    func matches(_ query: String) -> Bool {
-        let query = query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return true }
-        return ([rawValue] + keywords).contains { $0.localizedCaseInsensitiveContains(query) }
-    }
 }
 
 /// Browser-style back/forward history for the settings window.

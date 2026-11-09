@@ -11,7 +11,6 @@ struct SettingsView: View {
     @Environment(AppState.self) private var appState
 
     @State private var history = SettingsNavigationHistory()
-    @State private var searchText = ""
 
     private var bindingsEnabled: Bool {
         appState.settingsManager.generalSettingsManager.bindingsEnabled
@@ -35,24 +34,18 @@ struct SettingsView: View {
                 .navigationTitle(history.current.title)
                 .toolbar { navigationButtons }
         }
-        .searchable(text: $searchText, placement: .sidebar, prompt: "Search Settings")
     }
 
     private var sidebar: some View {
         List(selection: selection) {
-            if SettingsPane.general.matches(searchText) {
-                Section {
-                    generalRow
-                }
+            Section {
+                generalRow
             }
 
             ForEach(Array(SettingsPane.sidebarGroups.enumerated()), id: \.offset) { _, group in
-                let panes = group.filter { $0.matches(searchText) }
-                if !panes.isEmpty {
-                    Section {
-                        ForEach(panes) { pane in
-                            sidebarRow(for: pane)
-                        }
+                Section {
+                    ForEach(group) { pane in
+                        sidebarRow(for: pane)
                     }
                 }
             }
