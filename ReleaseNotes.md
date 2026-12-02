@@ -1,3 +1,12 @@
+# Blink 0.0.14
+
+## What's New
+- Redesigned Settings and permissions windows.
+
+## Bug Fixes
+- Fixed swipes and hotkeys not working when "Displays have separate Spaces" is off.
+- Fixed some cases of swipes being dropped.
+
 # Blink 0.0.13
 
 ## What's New
