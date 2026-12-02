@@ -18,15 +18,15 @@ struct HotkeysSettingsPane: View {
     @State private var resetActionConfirmationTarget: BoundAction? = nil
 
     var body: some View {
-        BlinkForm {
-            BlinkSection("Change Spaces") {
+        Form {
+            Section("Change Spaces") {
                 hotkeyRecorder(forAction: .left)
                 hotkeyRecorder(forAction: .right)
             }
-            BlinkSection("Jump to") {
+            Section("Jump to") {
                 hotkeyRecorder(forAction: .lastSpace)
             }
-            BlinkSection {
+            Section("Spaces") {
                 hotkeyRecorder(forAction: .space1)
                 hotkeyRecorder(forAction: .space2)
                 hotkeyRecorder(forAction: .space3)
@@ -38,9 +38,11 @@ struct HotkeysSettingsPane: View {
                 hotkeyRecorder(forAction: .space9)
                 hotkeyRecorder(forAction: .space10)
             }
-            BlinkSection {
-                Button("Reset All to Defaults") {
-                    resetAllConfirmationPresented = true
+            Section {
+                LabeledContent("Restore every hotkey to its default binding") {
+                    Button("Reset All…") {
+                        resetAllConfirmationPresented = true
+                    }
                 }
             }
         }

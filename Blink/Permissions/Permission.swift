@@ -8,60 +8,38 @@
 import AXSwift
 import Cocoa
 
-// MARK: - Permission
-
-/// An object that encapsulates the behavior of checking for and requesting
-/// a specific permission for the app.
 @MainActor @Observable
 class Permission: Identifiable {
-    /// A boolean value that indicates whether the app has this permission.
     private(set) var hasPermission = false
 
-    /// The title of the permission.
     let title: String
-    /// Descriptive details for the permission.
-    let details: [String]
-    /// A boolean value that indicates if the app can work without this permission.
+    let summary: String
+    let symbol: String
     let isRequired: Bool
 
-    /// The URL of the settings pane to oepn.
-    private let settingsURL: URL?
-    /// The function that checks permissions.
     private let check: () -> Bool
-    /// The function that requests permissions.
     private let request: () -> Void
 
-    /// Runs on a timer to check permissions.
     @ObservationIgnored private var timerTask: Task<Void, Never>?
 
-    /// Creates a permission.
-    ///
-    /// - Parameters:
-    ///   - title: The title of the permission.
-    ///   - details: Descriptive details for the permission.
-    ///   - isRequired: A Boolean value that indicates if the app can work without this permission.
-    ///   - settingsURL: The URL of the settings pane to open.
-    ///   - check: A function that checks permissions.
-    ///   - request: A function that requests permissions.
     init(
         title: String,
-        details: [String],
+        summary: String,
+        symbol: String,
         isRequired: Bool,
-        settingsURL: URL?,
         check: @escaping () -> Bool,
         request: @escaping () -> Void
     ) {
         self.title = title
-        self.details = details
+        self.summary = summary
+        self.symbol = symbol
         self.isRequired = isRequired
-        self.settingsURL = settingsURL
         self.check = check
         self.request = request
         self.hasPermission = check()
         configureTimer()
     }
 
-    /// Sets up the internal timer Task for the permission.
     private func configureTimer() {
         timerTask?.cancel()
 
@@ -73,15 +51,11 @@ class Permission: Identifiable {
         }
     }
 
-    /// Performs the request and opens the System Settings app to the appropriate pane.
+    /// Shows the system prompt, which also adds the app to the System Settings list.
     func performRequest() {
         request()
-        if let settingsURL {
-            NSWorkspace.shared.open(settingsURL)
-        }
     }
 
-    /// Asynchronously waits for the app to be granted this permission.
     func waitForPermission() async {
         configureTimer()
 
@@ -113,25 +87,19 @@ class Permission: Identifiable {
         }
     }
 
-    /// Stops running the permission check.
     func stopCheck() {
         timerTask?.cancel()
         timerTask = nil
     }
 }
 
-// MARK - AccessibilityPermission
-
 final class AccessibilityPermission: Permission {
     init() {
         super.init(
             title: "Accessibility",
-            details: [
-                "Perform instant space switches.",
-                "Capture your gesture inputs.",
-            ],
+            summary: "Lets \(Constants.appName) switch spaces instantly and read your trackpad gestures.",
+            symbol: "accessibility",
             isRequired: true,
-            settingsURL: nil,
             check: {
                 checkIsProcessTrusted()
             },
