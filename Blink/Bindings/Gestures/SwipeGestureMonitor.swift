@@ -194,12 +194,10 @@ final class SwipeGestureMonitor {
 
         // Defer the action so the event-tap callback can return immediately.
         let generation = monitoringGeneration
-        let policyGeneration = policy.generation
         DispatchQueue.main.async { [weak self] in
             guard
                 let self,
                 self.monitoringGeneration == generation,
-                self.policy.generation == policyGeneration,
                 self.eventTap != nil
             else { return }
             self.onSwipe?(direction, activeFingerCount)
