@@ -87,10 +87,7 @@ final class SwipeGestureMonitor {
                     return cgEvent
 
                 case .gesture:
-                    guard !NativeSwipePolicy.isAppPosted(cgEvent) else { return cgEvent }
-                    if let nsEvent = NSEvent(cgEvent: cgEvent) {
-                        self.handleEvent(nsEvent)
-                    }
+                    self.process(cgEvent)
                     return cgEvent
 
                 default:
@@ -112,6 +109,13 @@ final class SwipeGestureMonitor {
     }
 
     // MARK: - Event handling
+
+    func process(_ event: CGEvent) {
+        guard !NativeSwipePolicy.isAppPosted(event), let nsEvent = NSEvent(cgEvent: event) else {
+            return
+        }
+        handleEvent(nsEvent)
+    }
 
     private func handleEvent(_ event: NSEvent) {
         let touches = event.allTouches()
@@ -197,8 +201,7 @@ final class SwipeGestureMonitor {
         DispatchQueue.main.async { [weak self] in
             guard
                 let self,
-                self.monitoringGeneration == generation,
-                self.eventTap != nil
+                self.monitoringGeneration == generation
             else { return }
             self.onSwipe?(direction, activeFingerCount)
         }
