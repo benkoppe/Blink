@@ -117,7 +117,6 @@ enum SettingsLayout {
     static let sliderWidth: CGFloat = 220
 }
 
-/// A white symbol on a tinted rounded square, in the style of System Settings.
 struct SettingsIconTile: View {
     let symbol: String
     let tint: Color
@@ -131,7 +130,6 @@ struct SettingsIconTile: View {
     }
 }
 
-/// The app's icon, scaled to fit its frame.
 struct AppIconImage: View {
     var body: some View {
         Image(nsImage: NSApp.applicationIconImage)

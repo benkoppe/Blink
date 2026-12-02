@@ -8,41 +8,20 @@
 import AXSwift
 import Cocoa
 
-// MARK: - Permission
-
-/// An object that encapsulates the behavior of checking for and requesting
-/// a specific permission for the app.
 @MainActor @Observable
 class Permission: Identifiable {
-    /// A boolean value that indicates whether the app has this permission.
     private(set) var hasPermission = false
 
-    /// The title of the permission.
     let title: String
-    /// What the app uses the permission for.
     let summary: String
-    /// The SF Symbol representing the permission.
     let symbol: String
-    /// A boolean value that indicates if the app can work without this permission.
     let isRequired: Bool
 
-    /// The function that checks permissions.
     private let check: () -> Bool
-    /// The function that asks the system for the permission.
     private let request: () -> Void
 
-    /// Runs on a timer to check permissions.
     @ObservationIgnored private var timerTask: Task<Void, Never>?
 
-    /// Creates a permission.
-    ///
-    /// - Parameters:
-    ///   - title: The title of the permission.
-    ///   - summary: What the app uses the permission for.
-    ///   - symbol: The SF Symbol representing the permission.
-    ///   - isRequired: A Boolean value that indicates if the app can work without this permission.
-    ///   - check: A function that checks permissions.
-    ///   - request: A function that asks the system for the permission.
     init(
         title: String,
         summary: String,
@@ -61,7 +40,6 @@ class Permission: Identifiable {
         configureTimer()
     }
 
-    /// Sets up the internal timer Task for the permission.
     private func configureTimer() {
         timerTask?.cancel()
 
@@ -73,12 +51,11 @@ class Permission: Identifiable {
         }
     }
 
-    /// Asks the system for the permission, which shows its own prompt.
+    /// Shows the system prompt, which also adds the app to the System Settings list.
     func performRequest() {
         request()
     }
 
-    /// Asynchronously waits for the app to be granted this permission.
     func waitForPermission() async {
         configureTimer()
 
@@ -110,14 +87,11 @@ class Permission: Identifiable {
         }
     }
 
-    /// Stops running the permission check.
     func stopCheck() {
         timerTask?.cancel()
         timerTask = nil
     }
 }
-
-// MARK - AccessibilityPermission
 
 final class AccessibilityPermission: Permission {
     init() {

@@ -16,7 +16,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey { LocalizedStringKey(rawValue) }
 
-    /// Sidebar groups, rendered with a gap between each.
     static let sidebarGroups: [[SettingsPane]] = [[.gestures, .hotkeys], [.menuBar], [.about]]
 
     var symbol: String {
@@ -40,7 +39,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
 }
 
-/// Browser-style back/forward history for the settings window.
 struct SettingsNavigationHistory {
     private(set) var current: SettingsPane
     private var backStack: [SettingsPane] = []

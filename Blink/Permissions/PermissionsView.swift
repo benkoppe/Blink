@@ -61,8 +61,6 @@ struct PermissionsView: View {
         }
     }
 
-    // MARK: Header
-
     private var iconStack: some View {
         ZStack {
             if let settingsIcon = Self.systemSettingsIcon {
@@ -87,8 +85,6 @@ struct PermissionsView: View {
             .urlForApplication(withBundleIdentifier: "com.apple.systempreferences")
             .map { NSWorkspace.shared.icon(forFile: $0.path) }
     }
-
-    // MARK: Permissions
 
     private var permissionsCard: some View {
         VStack(spacing: 0) {
@@ -161,8 +157,6 @@ struct PermissionsView: View {
         }
     }
 
-    // MARK: Actions
-
     private var quitButton: some View {
         Button {
             quit()
@@ -191,8 +185,6 @@ struct PermissionsView: View {
         .controlSize(.large)
         .disabled(permissionsManager.permissionsState == .missingPermissions)
     }
-
-    // MARK: Window
 
     private func configure(_ window: NSWindow) {
         window.styleMask.remove([.closable, .miniaturizable])
