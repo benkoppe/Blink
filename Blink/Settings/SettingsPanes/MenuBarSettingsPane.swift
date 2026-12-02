@@ -81,11 +81,11 @@ struct MenuBarSettingsPane: View {
                     PreviewSpaceIconLabel(appState: appState, style: style)
                     Text(style.displayName)
                 }
-                .padding(.vertical, 5)
                 .tag(style)
             }
         }
-        .pickerStyle(.radioGroup)
+        .pickerStyle(.inline)
+        .labelsHidden()
     }
 
     private func appearanceSlider(

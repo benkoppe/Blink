@@ -22,11 +22,11 @@ struct BlinkApp: App {
                     guard let window else { return }
                     appState.assignSettingsWindow(window)
                 }
-                .frame(minWidth: 825, minHeight: 500)
+                .frame(minWidth: 700, minHeight: 440)
         }
         .commandsRemoved()
         .windowResizability(.contentSize)
-        .defaultSize(width: 900, height: 625)
+        .defaultSize(width: 760, height: 540)
         .environment(appState)
 
         PermissionsWindow(appState: appState)
