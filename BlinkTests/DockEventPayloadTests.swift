@@ -152,6 +152,19 @@ struct DockEventPayloadTests {
         #expect(types == [30, 29, 30, 29, 30, 29])
     }
 
+    @Test(
+        "Legacy synthetic events count as app-posted even with a zero source PID",
+        arguments: [SpaceSwitchCoordinator.GestureMode.instant, .missionControl]
+    )
+    func legacyEventsAreAppPosted(mode: SpaceSwitchCoordinator.GestureMode) throws {
+        let transport = DockSwipeTransport(backend: .legacy)
+        let gesture = try #require(transport.prepare(mode: mode, direction: .right, velocity: 100))
+        for event in gesture.events {
+            event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
+            #expect(NativeSwipePolicy.isAppPosted(event))
+        }
+    }
+
     @Test("Legacy Mission Control preserves phases, velocity and companion order", arguments: [true, false])
     func legacyMissionControl(right: Bool) throws {
         let transport = DockSwipeTransport(backend: .legacy)
