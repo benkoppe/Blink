@@ -18,35 +18,22 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     static let sidebarGroups: [[SettingsPane]] = [[.gestures, .hotkeys], [.menuBar], [.about]]
 
-    var symbol: String {
+    /// `nil` for General, whose sidebar row shows the app icon.
+    var iconTile: SettingsIconTile? {
         switch self {
-        case .general: "gearshape.fill"
-        case .gestures: "hand.draw.fill"
-        case .hotkeys: "command"
-        case .menuBar: "menubar.rectangle"
-        case .about: Constants.sfSymbol
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .general: .gray
-        case .gestures: .orange
-        case .hotkeys: .gray
-        case .menuBar: .blue
-        case .about: .purple
+        case .general: nil
+        case .gestures: SettingsIconTile(symbol: "hand.draw.fill", tint: .orange)
+        case .hotkeys: SettingsIconTile(symbol: "command", tint: .gray)
+        case .menuBar: SettingsIconTile(symbol: "menubar.rectangle", tint: .blue)
+        case .about: SettingsIconTile(symbol: Constants.sfSymbol, tint: .purple)
         }
     }
 }
 
 struct SettingsNavigationHistory {
-    private(set) var current: SettingsPane
+    private(set) var current: SettingsPane = .general
     private var backStack: [SettingsPane] = []
     private var forwardStack: [SettingsPane] = []
-
-    init(initial: SettingsPane = .general) {
-        current = initial
-    }
 
     var canGoBack: Bool { !backStack.isEmpty }
     var canGoForward: Bool { !forwardStack.isEmpty }

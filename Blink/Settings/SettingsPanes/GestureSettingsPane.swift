@@ -96,21 +96,12 @@ struct GestureSettingsPane: View {
     @ViewBuilder
     private var sameDirectionRepeatSensitivity: some View {
         @Bindable var manager = manager
-        LabeledContent {
-            HStack {
-                ResetButton(
-                    binding: $manager.sameDirectionRepeatSensitivity,
-                    default: GestureSettingsManager.defaultSameDirectionRepeatSensitivity
-                )
-                BlinkSlider(
-                    LocalizedStringKey(manager.sameDirectionRepeatSensitivity.formatted()),
-                    value: $manager.sameDirectionRepeatSensitivity,
-                    in: 0...0.18,
-                    step: 0.01
-                )
-                .frame(width: SettingsLayout.sliderWidth, height: 20)
-            }
-        } label: {
+        SettingsSliderRow(
+            value: $manager.sameDirectionRepeatSensitivity,
+            in: 0...0.18,
+            step: 0.01,
+            default: GestureSettingsManager.defaultSameDirectionRepeatSensitivity
+        ) {
             Text("Sensitivity")
             Text("How much additional travel is required before the same direction fires again")
         }

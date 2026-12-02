@@ -55,12 +55,12 @@ struct GeneralSettingsPane: View {
     private var status: some View {
         LabeledContent {
             if manager.bindingsEnabled {
-                Button("Pause Blink") {
+                Button("Pause \(Constants.appName)") {
                     manager.bindingsEnabled = false
                 }
                 .tint(.red)
             } else {
-                Button("Resume Blink") {
+                Button("Resume \(Constants.appName)") {
                     manager.bindingsEnabled = true
                 }
                 .buttonStyle(.borderedProminent)

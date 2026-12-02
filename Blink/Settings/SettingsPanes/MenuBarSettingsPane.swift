@@ -29,27 +29,30 @@ struct MenuBarSettingsPane: View {
             }
 
             Section("Appearance") {
-                appearanceSlider(
-                    "Size",
+                SettingsSliderRow(
                     value: $manager.iconSize,
                     in: 10...40,
                     step: 1,
                     default: MenuBarSettingsManager.defaultIconSize
-                )
-                appearanceSlider(
-                    "Corner radius",
+                ) {
+                    Text("Size")
+                }
+                SettingsSliderRow(
                     value: $manager.iconCornerRadius,
                     in: 0...20,
                     step: 1,
                     default: MenuBarSettingsManager.defaultIconCornerRadius
-                )
-                appearanceSlider(
-                    "Spacing",
+                ) {
+                    Text("Corner radius")
+                }
+                SettingsSliderRow(
                     value: $manager.iconSpacing,
                     in: 0...10,
                     step: 0.5,
                     default: MenuBarSettingsManager.defaultIconSpacing
-                )
+                ) {
+                    Text("Spacing")
+                }
             }
 
             Section {
@@ -86,27 +89,6 @@ struct MenuBarSettingsPane: View {
         }
         .pickerStyle(.inline)
         .labelsHidden()
-    }
-
-    private func appearanceSlider(
-        _ title: LocalizedStringKey,
-        value: Binding<Double>,
-        in bounds: ClosedRange<Double>,
-        step: Double,
-        default defaultValue: Double
-    ) -> some View {
-        LabeledContent(title) {
-            HStack {
-                ResetButton(binding: value, default: defaultValue)
-                BlinkSlider(
-                    LocalizedStringKey(value.wrappedValue.formatted()),
-                    value: value,
-                    in: bounds,
-                    step: step
-                )
-                .frame(width: SettingsLayout.sliderWidth, height: 20)
-            }
-        }
     }
 }
 

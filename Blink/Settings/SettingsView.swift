@@ -74,7 +74,7 @@ struct SettingsView: View {
         Label {
             Text(pane.title)
         } icon: {
-            SettingsIconTile(symbol: pane.symbol, tint: pane.tint)
+            pane.iconTile
         }
         .tag(pane)
     }
@@ -110,31 +110,6 @@ struct SettingsView: View {
         case .about:
             AboutSettingsPane()
         }
-    }
-}
-
-enum SettingsLayout {
-    static let sliderWidth: CGFloat = 220
-}
-
-struct SettingsIconTile: View {
-    let symbol: String
-    let tint: Color
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 22, height: 22)
-            .background(tint.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-    }
-}
-
-struct AppIconImage: View {
-    var body: some View {
-        Image(nsImage: NSApp.applicationIconImage)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
     }
 }
 
